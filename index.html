@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autonomous Bug Reproducer Agent</title>
+    <style>
+        body {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+        }
+        textarea, pre {
+            width: 100%;
+            height: 200px;
+            background-color: #282828;
+            color: #d4d4d4;
+            border: none;
+            padding: 10px;
+            font-size: 14px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #555;
+            color: #d4d4d4;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #777;
+        }
+    </style>
+</head>
+<body>
+    <h1>Autonomous Bug Reproducer Agent</h1>
+    <textarea id="input" placeholder='{"sequences": [{"vlan": 73, "protocol": "UDP", "data": "test"}, {"vlan": 74, "protocol": "TCP", "data": "ignore"}]}'>{"sequences": [{"vlan": 73, "protocol": "UDP", "data": "test"}, {"vlan": 74, "protocol": "TCP", "data": "ignore"}]}</textarea>
+    <button id="run">Run</button>
+    <pre id="output"></pre>
+
+    <script>
+        document.getElementById('run').addEventListener('click', runWorkflow);
+        window.onload = runWorkflow;
+
+        function runWorkflow() {
+            const input = document.getElementById('input').value;
+            const log = JSON.parse(input);
+            const sequences = isolateVlan73UdpSequences(log);
+            const minimalReproducer = generateMinimalReproducer(sequences);
+            document.getElementById('output').textContent = JSON.stringify(minimalReproducer, null, 2);
+        }
+
+        function isolateVlan73UdpSequences(log) {
+            return log.sequences.filter(seq => seq.vlan === 73 && seq.protocol === "UDP");
+        }
+
+        function generateMinimalReproducer(sequences) {
+            return sequences.length > 0 ? { sequence: sequences[0] } : {};
+        }
+    </script>
+</body>
+</html>
